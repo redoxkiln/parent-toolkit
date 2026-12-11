@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Week and Rides Planner</title>
+<style>
+:root { --ink:#1f2328; --muted:#59606a; --line:#d6dae0; --bg:#f7f6f3; --accent:#9a4a17; --go:#2f7d4f; --warn:#fff3d6; --warnline:#e6c46f; }
+* { box-sizing:border-box; }
+body { margin:0; font:18px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+.bar { background:var(--accent); color:#fff; padding:12px 18px; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+.bar h1 { font-size:22px; margin:0 12px 0 0; }
+.bar button { font:inherit; font-size:16px; padding:8px 14px; border-radius:8px; border:1px solid #fff; background:#fff; color:var(--accent); font-weight:700; cursor:pointer; }
+.bar button.ghost { background:transparent; color:#fff; }
+main { max-width:1100px; margin:0 auto; padding:10px 18px 60px; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:16px 0; }
+.panel h2 { margin:0 0 8px; font-size:22px; }
+label { font-weight:600; }
+input, select, textarea { font:inherit; font-size:17px; padding:6px 8px; border:1px solid #b9c0c8; border-radius:6px; background:#fff; }
+textarea { width:100%; min-height:90px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:15px; }
+button.small { font:inherit; font-size:16px; padding:6px 12px; border-radius:8px; border:1px solid #b9c0c8; background:#eef0f2; cursor:pointer; }
+button.go { background:var(--go); color:#fff; border-color:var(--go); font-weight:700; }
+table { border-collapse:collapse; width:100%; }
+th, td { border-bottom:1px solid var(--line); padding:6px 6px; text-align:left; vertical-align:top; }
+th { font-size:15px; color:var(--muted); }
+.events input, .events select { width:100%; font-size:16px; }
+.events td.del { width:40px; }
+.people { display:flex; flex-wrap:wrap; gap:10px 18px; }
+.people div { display:flex; gap:6px; align-items:center; }
+.week { display:grid; grid-template-columns:repeat(7, 1fr); gap:8px; }
+.day { background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px; min-height:120px; }
+.day h3 { margin:0 0 6px; font-size:16px; border-bottom:1px solid var(--line); padding-bottom:4px; }
+.ev { font-size:15px; margin:0 0 8px; line-height:1.35; }
+.ev .t { color:var(--muted); }
+.ride { display:inline-block; font-size:13px; font-weight:700; border-radius:6px; padding:0 6px; background:#e5f2ea; color:#1e5a36; }
+.ride.need { background:#ffe1d6; color:#8a2c0b; }
+.note { background:var(--warn); border:1px solid var(--warnline); border-radius:8px; padding:8px 14px; margin:10px 0; }
+.muted { color:var(--muted); font-size:15px; }
+.help ol { padding-left:24px; } .help li { margin:6px 0; }
+#toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px; border-radius:8px; display:none; }
+@media (max-width:800px) { .week { grid-template-columns:1fr; } .events thead { display:none; } .events tr { display:block; border:1px solid var(--line); border-radius:8px; margin:8px 0; padding:6px; } .events td { display:block; border:0; padding:3px; } }
+@media print {
+  .bar, .noprint, .panel.edit { display:none !important; }
+  body { background:#fff; font-size:12pt; }
+  main { max-width:none; padding:0; }
+  .week { grid-template-columns:repeat(7, 1fr); }
+  .day { min-height:2.5in; border-color:#888; }
+  .panel { border:0; padding:0; margin:8px 0; }
+  .ride { border:1px solid #888; background:#fff !important; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Family Week and Rides Planner</h1>
+  <button id="bNew" class="ghost" title="Start an empty week">New week</button>
+  <button id="bSample" class="ghost" title="Show the made-up example week">Example week</button>
+  <button id="bPrint">Print</button>
+  <button id="bIcs">Add to my calendar</button>
+  <button id="bSave" class="ghost">Save plan file</button>
+  <button id="bOpen" class="ghost">Open saved plan</button>
+  <input type="file" id="fileIn" accept=".json,application/json" hidden>
+</div>
+<main>
+
+<div class="panel help noprint">
+  <details>
+    <summary><b>How to use this (press here)</b></summary>
+    <ol>
+      <li>Pick the <b>Monday</b> the week starts on.</li>
+      <li>Under <b>People</b>, type the names of who is in the family. Tick <b>drives</b> next to anyone who can give rides.</li>
+      <li>Under <b>Events</b>, press <b>Add an event</b> for each practice, appointment, school event or pickup. Pick the day, type the time and what it is.</li>
+      <li>In the <b>Ride</b> box, pick who is driving. Pick <b>Needs a driver</b> if nobody has said yes yet.</li>
+      <li>Look at the yellow box. It lists any ride that still needs a driver.</li>
+      <li>Press <b>Print</b> to put the week on the fridge, or <b>Add to my calendar</b> to get a file your phone or computer calendar can open (Apple, Google or Outlook).</li>
+    </ol>
+    <p class="muted">Everything you type stays in this browser on this computer. Nothing is sent anywhere. To keep a copy or move it to another computer, press <b>Save plan file</b>.</p>
+  </details>
+</div>
+
+<div class="panel edit">
+  <h2>Week</h2>
+  <label for="weekStart">Week starts on Monday:</label>
+  <input type="date" id="weekStart">
+  <span class="muted" id="weekLabel"></span>
+</div>
+
+<div class="panel edit">
+  <h2>People</h2>
+  <div class="people" id="people"></div>
+  <p><button class="small" id="addPerson">Add a person</button></p>
+</div>
+
+<div class="panel edit">
+  <h2>Events</h2>
+  <table class="events">
+    <thead><tr><th>Day</th><th>Starts</th><th>Ends</th><th>Who</th><th>What</th><th>Where</th><th>Ride</th><th></th></tr></thead>
+    <tbody id="evRows"></tbody>
+  </table>
+  <p><button class="small go" id="addEv">Add an event</button></p>
+  <details class="noprint">
+    <summary><b>Paste a list of events instead</b> (for example, from the school email digest)</summary>
+    <p class="muted">One event per line, like this:<br><code>2027-01-12 | 15:30 | Alex | Soccer practice | Park field</code><br><code>2027-01-14 | all day | Jamie | No school</code><br>Lines for other weeks are added too, and the week will not change by itself.</p>
+    <textarea id="pasteBox" placeholder="2027-01-12 | 15:30 | Alex | Soccer practice | Park field"></textarea>
+    <p><button class="small go" id="pasteGo">Add these events</button></p>
+  </details>
+</div>
+
+<div class="note" id="needBox"></div>
+
+<div class="panel">
+  <h2 id="printTitle">The week</h2>
+  <div class="week" id="week"></div>
+</div>
+
+<div class="panel">
+  <h2>Who drives when</h2>
+  <div id="drivers"></div>
+</div>
+
+</main>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const KEY = "family-week-planner-v1";
+const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const NEED = "?";      // ride value meaning "needs a driver"
+const NONE = "";       // no ride needed
+
+function nextMonday(d) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const add = (8 - x.getDay()) % 7 || 7;
+  if (x.getDay() === 1) return iso(x);
+  x.setDate(x.getDate() + add);
+  return iso(x);
+}
+function iso(d) { return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function parseIso(s) { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
+function addDays(s, n) { const d = parseIso(s); d.setDate(d.getDate()+n); return iso(d); }
+function mondayOf(s) { const d = parseIso(s); const back = (d.getDay() + 6) % 7; d.setDate(d.getDate()-back); return iso(d); }
+function pretty(s) { return parseIso(s).toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric" }); }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function uid() { return Math.random().toString(36).slice(2, 10); }
+function time12(t) {
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  const ap = h >= 12 ? "PM" : "AM"; const hh = ((h + 11) % 12) + 1;
+  return hh + ":" + String(m).padStart(2,"0") + " " + ap;
+}
+
+function sample() {
+  const w = nextMonday(new Date());
+  return {
+    weekStart: w,
+    people: [
+      { name:"Pat", drives:true }, { name:"Chris", drives:true },
+      { name:"Alex", drives:false }, { name:"Jamie", drives:false }
+    ],
+    events: [
+      { id:uid(), date:w, start:"16:00", end:"17:30", who:"Alex", what:"Soccer practice", where:"Park field", ride:"Pat" },
+      { id:uid(), date:addDays(w,1), start:"15:45", end:"16:30", who:"Jamie", what:"Dentist checkup", where:"Dental office", ride:"Chris" },
+      { id:uid(), date:addDays(w,2), start:"16:00", end:"17:30", who:"Alex", what:"Soccer practice", where:"Park field", ride:NEED },
+      { id:uid(), date:addDays(w,2), start:"17:00", end:"17:45", who:"Jamie", what:"Piano lesson", where:"Music studio", ride:"Pat" },
+      { id:uid(), date:addDays(w,3), start:"18:00", end:"19:00", who:"Jamie", what:"Library book club", where:"Public library", ride:NEED },
+      { id:uid(), date:addDays(w,4), start:"", end:"", who:"Alex", what:"Science project due", where:"", ride:NONE },
+      { id:uid(), date:addDays(w,5), start:"09:00", end:"11:00", who:"Everyone", what:"Soccer game", where:"City sports park", ride:"Chris" }
+    ]
+  };
+}
+function empty() {
+  return { weekStart: nextMonday(new Date()), people:[ {name:"Parent 1",drives:true}, {name:"Parent 2",drives:true}, {name:"Kid 1",drives:false}, {name:"Kid 2",drives:false} ], events:[] };
+}
+
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S || !Array.isArray(S.events)) S = sample();
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 2600); }
+function drivers() { return S.people.filter(p => p.drives && p.name.trim()).map(p => p.name.trim()); }
+function whoOptions() { return S.people.map(p => p.name.trim()).filter(Boolean).concat(["Everyone"]); }
+
+function renderPeople() {
+  const box = document.getElementById("people"); box.innerHTML = "";
+  S.people.forEach((p, i) => {
+    const d = document.createElement("div");
+    d.innerHTML = `<input aria-label="Name" value="${esc(p.name)}" size="12"> <label><input type="checkbox" ${p.drives ? "checked" : ""}> drives</label> <button class="small" title="Remove this person">✕</button>`;
+    const [name, , rm] = d.querySelectorAll("input, button");
+    const chk = d.querySelector("input[type=checkbox]");
+    name.addEventListener("change", () => { const old = p.name; p.name = name.value; S.events.forEach(e => { if (e.who === old) e.who = p.name; if (e.ride === old) e.ride = p.name; }); save(); renderAll(); });
+    chk.addEventListener("change", () => { p.drives = chk.checked; save(); renderAll(); });
+    d.querySelector("button").addEventListener("click", () => { S.people.splice(i, 1); save(); renderAll(); });
+    box.appendChild(d);
+  });
+}
+
+function dayOptions(sel) {
+  let h = "", found = false;
+  for (let i = 0; i < 7; i++) { const v = addDays(S.weekStart, i); if (v === sel) found = true; h += `<option value="${v}" ${v === sel ? "selected" : ""}>${esc(pretty(v))}</option>`; }
+  if (!found && sel) h = `<option value="${sel}" selected>${esc(pretty(sel))} (other week)</option>` + h;
+  return h;
+}
+function list(opts, sel) { return opts.map(o => `<option ${o === sel ? "selected" : ""}>${esc(o)}</option>`).join(""); }
+
+function renderEvents() {
+  const tb = document.getElementById("evRows"); tb.innerHTML = "";
+  S.events.sort((a, b) => (a.date + (a.start || "00:00")).localeCompare(b.date + (b.start || "00:00")));
+  S.events.forEach((e, i) => {
+    const tr = document.createElement("tr");
+    const whoList = whoOptions(); if (e.who && !whoList.includes(e.who)) whoList.push(e.who);
+    const dr = drivers(); if (e.ride && e.ride !== NEED && !dr.includes(e.ride)) dr.push(e.ride);
+    const rideOpts = `<option value="" ${e.ride === NONE ? "selected" : ""}>No ride needed</option><option value="?" ${e.ride === NEED ? "selected" : ""}>Needs a driver</option>` + dr.map(d => `<option ${d === e.ride ? "selected" : ""}>${esc(d)}</option>`).join("");
+    tr.innerHTML = `<td><select data-k="date" aria-label="Day">${dayOptions(e.date)}</select></td>
+      <td><input type="time" data-k="start" value="${esc(e.start)}" aria-label="Starts"></td>
+      <td><input type="time" data-k="end" value="${esc(e.end)}" aria-label="Ends"></td>
+      <td><select data-k="who" aria-label="Who">${list(whoList, e.who)}</select></td>
+      <td><input data-k="what" value="${esc(e.what)}" placeholder="What is it?" aria-label="What"></td>
+      <td><input data-k="where" value="${esc(e.where)}" placeholder="Where (optional)" aria-label="Where"></td>
+      <td><select data-k="ride" aria-label="Ride">${rideOpts}</select></td>
+      <td class="del"><button class="small" title="Delete this event">✕</button></td>`;
+    tr.querySelectorAll("[data-k]").forEach(el => el.addEventListener("change", () => { e[el.dataset.k] = el.value; save(); renderView(); if (el.dataset.k === "date" || el.dataset.k === "start") renderEvents(); }));
+    tr.querySelector("button").addEventListener("click", () => { S.events.splice(i, 1); save(); renderAll(); });
+    tb.appendChild(tr);
+  });
+  if (!S.events.length) tb.innerHTML = `<tr><td colspan="8" class="muted">No events yet. Press <b>Add an event</b>.</td></tr>`;
+}
+
+function inWeek(e) { return e.date >= S.weekStart && e.date <= addDays(S.weekStart, 6); }
+function whenText(e) { if (!e.start) return "All day"; return time12(e.start) + (e.end ? " to " + time12(e.end) : ""); }
+
+function renderView() {
+  const end = addDays(S.weekStart, 6);
+  document.getElementById("weekLabel").textContent = pretty(S.weekStart) + " to " + pretty(end);
+  document.getElementById("printTitle").textContent = "Week of " + parseIso(S.weekStart).toLocaleDateString(undefined, { month:"long", day:"numeric", year:"numeric" });
+  const wk = document.getElementById("week"); wk.innerHTML = "";
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(S.weekStart, i);
+    const evs = S.events.filter(e => e.date === d);
+    const div = document.createElement("div"); div.className = "day";
+    div.innerHTML = `<h3>${esc(pretty(d))}</h3>` + (evs.map(e => `<p class="ev"><span class="t">${esc(whenText(e))}</span><br><b>${esc(e.who)}</b>: ${esc(e.what)}${e.where ? " <span class='t'>(" + esc(e.where) + ")</span>" : ""}${e.ride === NEED ? "<br><span class='ride need'>Needs a driver</span>" : e.ride ? "<br><span class='ride'>Ride: " + esc(e.ride) + "</span>" : ""}</p>`).join("") || "<p class='muted'>Nothing planned</p>");
+    wk.appendChild(div);
+  }
+  const need = S.events.filter(e => inWeek(e) && e.ride === NEED);
+  const nb = document.getElementById("needBox");
+  nb.innerHTML = need.length ? `<b>${need.length} ride${need.length > 1 ? "s" : ""} still need${need.length > 1 ? "" : "s"} a driver:</b><ul>` + need.map(e => `<li>${esc(pretty(e.date))}, ${esc(whenText(e))}: ${esc(e.who)}, ${esc(e.what)}</li>`).join("") + "</ul>" : "<b>Every ride this week has a driver.</b>";
+  const dv = document.getElementById("drivers");
+  const dr = drivers();
+  dv.innerHTML = dr.length ? dr.map(name => {
+    const mine = S.events.filter(e => inWeek(e) && e.ride === name);
+    return `<p><b>${esc(name)}</b>: ` + (mine.length ? mine.map(e => `${esc(pretty(e.date))} ${esc(whenText(e))} (${esc(e.who)}, ${esc(e.what)})`).join("; ") : "<span class='muted'>no rides</span>") + "</p>";
+  }).join("") : "<p class='muted'>Tick <b>drives</b> next to a person to see their rides here.</p>";
+}
+
+function renderAll() {
+  document.getElementById("weekStart").value = S.weekStart;
+  renderPeople(); renderEvents(); renderView();
+}
+
+// ---------- calendar file (.ics) ----------
+function icsEsc(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+function fold(line) {
+  const out = []; let cur = ""; let bytes = 0;
+  for (const ch of line) {
+    const b = new TextEncoder().encode(ch).length;
+    if (bytes + b > (out.length ? 74 : 75)) { out.push(cur); cur = ""; bytes = 0; }
+    cur += ch; bytes += b;
+  }
+  out.push(cur);
+  return out.join("\r\n ");
+}
+function stamp() { const d = new Date(); return d.getUTCFullYear() + String(d.getUTCMonth()+1).padStart(2,"0") + String(d.getUTCDate()).padStart(2,"0") + "T" + String(d.getUTCHours()).padStart(2,"0") + String(d.getUTCMinutes()).padStart(2,"0") + "00Z"; }
+function makeIcs(evs) {
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Family Week Planner//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  const now = stamp();
+  evs.forEach(e => {
+    const d = e.date.replace(/-/g, "");
+    L.push("BEGIN:VEVENT", "UID:" + (e.id || uid()) + "-" + d + "@family-week-planner", "DTSTAMP:" + now);
+    if (!e.start) {
+      L.push("DTSTART;VALUE=DATE:" + d, "DTEND;VALUE=DATE:" + addDays(e.date, 1).replace(/-/g, ""));
+    } else {
+      const s = e.start.replace(":", "") + "00";
+      let en = e.end && e.end > e.start ? e.end : null;
+      if (!en) { const [h, m] = e.start.split(":").map(Number); const t = Math.min(h * 60 + m + 30, 23 * 60 + 59); en = String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); }
+      L.push("DTSTART:" + d + "T" + s, "DTEND:" + d + "T" + en.replace(":", "") + "00");
+    }
+    const ride = e.ride === NEED ? "Ride: needs a driver" : e.ride ? "Ride: " + e.ride : "";
+    L.push(fold("SUMMARY:" + icsEsc((e.who ? e.who + ": " : "") + e.what)));
+    if (e.where) L.push(fold("LOCATION:" + icsEsc(e.where)));
+    if (ride) L.push(fold("DESCRIPTION:" + icsEsc(ride)));
+    L.push("END:VEVENT");
+  });
+  L.push("END:VCALENDAR");
+  return L.join("\r\n") + "\r\n";
+}
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+// ---------- paste ----------
+function parsePaste(text) {
+  const added = [], bad = [];
+  text.split(/\r?\n/).forEach(raw => {
+    const line = raw.trim(); if (!line) return;
+    const parts = line.split("|").map(s => s.trim());
+    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(parts[0] || "");
+    if (!m || parts.length < 3) { bad.push(line); return; }
+    const date = m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
+    let start = "", end = "";
+    const t = (parts[1] || "").toLowerCase();
+    const tm = /^(\d{1,2}):(\d{2})\s*(am|pm)?(?:\s*(?:-|to)\s*(\d{1,2}):(\d{2})\s*(am|pm)?)?$/.exec(t);
+    const conv = (h, mi, ap) => { h = Number(h); if (ap === "pm" && h < 12) h += 12; if (ap === "am" && h === 12) h = 0; return String(h).padStart(2, "0") + ":" + mi; };
+    if (tm) { start = conv(tm[1], tm[2], tm[3]); if (tm[4]) end = conv(tm[4], tm[5], tm[6] || tm[3]); }
+    let who, what, where;
+    if (parts.length >= 4) { who = parts[2]; what = parts[3]; where = parts[4] || ""; }
+    else { who = ""; what = parts[2]; where = ""; }
+    added.push({ id:uid(), date, start, end, who, what, where, ride:NONE });
+  });
+  return { added, bad };
+}
+
+// ---------- wiring ----------
+document.getElementById("weekStart").addEventListener("change", ev => { if (!ev.target.value) return; S.weekStart = mondayOf(ev.target.value); save(); renderAll(); });
+document.getElementById("addPerson").addEventListener("click", () => { S.people.push({ name:"New person", drives:false }); save(); renderAll(); });
+document.getElementById("addEv").addEventListener("click", () => { S.events.push({ id:uid(), date:S.weekStart, start:"", end:"", who:(whoOptions()[0] || ""), what:"", where:"", ride:NONE }); save(); renderAll(); const rows = document.querySelectorAll("#evRows tr"); if (rows.length) rows[0].scrollIntoView({ block:"center" }); });
+document.getElementById("pasteGo").addEventListener("click", () => {
+  const box = document.getElementById("pasteBox");
+  const { added, bad } = parsePaste(box.value);
+  added.forEach(e => { if (e.who && !S.people.some(p => p.name.trim() === e.who) && e.who !== "Everyone") S.people.push({ name:e.who, drives:false }); });
+  S.events.push(...added); save(); renderAll();
+  box.value = bad.join("\n");
+  toast(added.length + " event" + (added.length === 1 ? "" : "s") + " added" + (bad.length ? ". " + bad.length + " line(s) could not be read and are still in the box." : "."));
+});
+document.getElementById("bPrint").addEventListener("click", () => window.print());
+document.getElementById("bIcs").addEventListener("click", () => {
+  const evs = S.events.filter(inWeek).filter(e => e.what.trim());
+  if (!evs.length) { toast("There are no events this week to add."); return; }
+  download("family-week-" + S.weekStart + ".ics", makeIcs(evs), "text/calendar");
+  toast("Calendar file saved. Open it to add the events to your calendar.");
+});
+document.getElementById("bSave").addEventListener("click", () => download("family-week-" + S.weekStart + ".json", JSON.stringify(S, null, 2), "application/json"));
+document.getElementById("bOpen").addEventListener("click", () => document.getElementById("fileIn").click());
+document.getElementById("fileIn").addEventListener("change", ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  f.text().then(t => { const d = JSON.parse(t); if (!d || !Array.isArray(d.events) || !Array.isArray(d.people)) throw new Error(); S = d; save(); renderAll(); toast("Plan opened."); }).catch(() => toast("That file is not a saved plan from this planner."));
+  ev.target.value = "";
+});
+document.getElementById("bNew").addEventListener("click", () => { if (S.events.length && !confirmClear()) return; S = empty(); save(); renderAll(); toast("New empty week. Type your family's names under People."); });
+document.getElementById("bSample").addEventListener("click", () => { if (S.events.length && !confirmClear()) return; S = sample(); save(); renderAll(); toast("Showing the made-up example week."); });
+function confirmClear() {
+  // inline confirm without a browser popup: second press within 4 seconds confirms
+  if (confirmClear.armed) { confirmClear.armed = false; return true; }
+  confirmClear.armed = true; setTimeout(() => confirmClear.armed = false, 4000);
+  toast("This replaces the events on screen. Press the same button again to go ahead. (Press Save plan file first to keep a copy.)");
+  return false;
+}
+renderAll();
+</script>
+</body>
+</html>

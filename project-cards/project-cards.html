@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekend Project Cards</title>
+<style>
+:root { --ink:#1f2328; --muted:#59606a; --line:#d6dae0; --bg:#f7f6f3; --accent:#9a4a17; --go:#2f7d4f; }
+* { box-sizing:border-box; }
+body { margin:0; font:18px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+.bar { background:var(--accent); color:#fff; padding:12px 18px; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+.bar h1 { font-size:22px; margin:0 12px 0 0; }
+.tabs button { font:inherit; font-size:16px; padding:8px 14px; border-radius:8px; border:1px solid #fff; background:transparent; color:#fff; font-weight:700; cursor:pointer; margin-right:6px; }
+.tabs button.on { background:#fff; color:var(--accent); }
+main { max-width:1100px; margin:0 auto; padding:10px 18px 60px; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:16px 0; }
+.panel h2 { margin:0 0 8px; font-size:22px; }
+.list { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:14px; }
+.pick { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
+.pick h3 { margin:4px 0; font-size:20px; }
+.pick .k { font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+button.btn { font:inherit; font-size:17px; padding:9px 16px; border-radius:9px; border:1px solid #b9c0c8; background:#eef0f2; cursor:pointer; margin:6px 8px 0 0; font-weight:600; }
+button.go { background:var(--go); color:#fff; border-color:var(--go); }
+label { display:block; font-weight:600; margin:10px 0 2px; }
+.hint { font-weight:400; color:var(--muted); font-size:15px; }
+input, select, textarea { font:inherit; font-size:17px; padding:6px 8px; border:1px solid #b9c0c8; border-radius:6px; width:100%; background:#fff; }
+textarea { min-height:110px; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
+.three { display:grid; grid-template-columns:1fr 1fr 1fr; gap:0 16px; }
+.prompt { white-space:pre-wrap; background:#f3f4f6; border:1px solid var(--line); border-radius:8px; padding:10px 14px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:15px; }
+.preview-wrap { overflow-x:auto; background:#e9e7e2; border-radius:12px; padding:16px; }
+.paper { background:#fff; width:8.5in; padding:0.5in; margin:0 auto; box-shadow:0 2px 10px rgba(0,0,0,.15); }
+.muted { color:var(--muted); font-size:15px; }
+.help ol { padding-left:24px; } .help li { margin:6px 0; }
+#toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px; border-radius:8px; display:none; z-index:5; }
+@media (max-width:760px) { .two, .three { grid-template-columns:1fr; } }
+
+/* ---- the printed card (US Letter, one page) ---- */
+.card { width: 7.5in; min-height: 9.9in; border: 2.5px solid #1a1a1a; border-radius: 14px; padding: 0.3in 0.35in; display: flex; flex-direction: column; gap: 0.1in; font-family: "Helvetica Neue", Arial, sans-serif; color: #1a1a1a; font-size: 10.8pt; line-height: 1.28; }
+.card header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1a1a1a; padding-bottom: 0.08in; }
+.card .kind { display: inline-block; font-size: 9pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; border: 1.5px solid #1a1a1a; border-radius: 999px; padding: 2px 10px; }
+.card h1 { font-size: 22pt; line-height: 1.05; margin: 6px 0 2px; }
+.card .tagline { font-size: 11pt; font-style: italic; margin: 0; }
+.card .facts { text-align: right; font-size: 10pt; line-height: 1.5; white-space: nowrap; padding-left: 0.2in; }
+.card .facts b { display: inline-block; min-width: 0.55in; text-align: left; }
+.card h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 4px; }
+.card .row { display: flex; gap: 0.2in; }
+.card .row > section { flex: 1; }
+.card ul, .card ol { margin: 0; padding-left: 1.2em; }
+.card li { margin: 0 0 2px; }
+.card ul.check { list-style: none; padding-left: 0; }
+.card ul.check li::before { content: "\2610"; margin-right: 6px; font-size: 12pt; }
+.card .alt { font-size: 9.5pt; color: #444; margin: 4px 0 0; }
+.card .safety { border: 2px solid #1a1a1a; border-radius: 10px; padding: 8px 12px; background: #f1f1f1; }
+.card .safety h2::before { content: "\26A0  "; }
+.card ol.steps li { margin-bottom: 3px; padding-left: 2px; }
+.card .grown { display: inline-block; font-size: 8pt; font-weight: 700; letter-spacing: 0.06em; background: #1a1a1a; color: #fff; border-radius: 4px; padding: 1px 6px; margin-right: 4px; vertical-align: 1px; }
+.card .notice li { margin-bottom: 4px; }
+.card .box { border: 1.5px dashed #1a1a1a; border-radius: 10px; padding: 8px 12px; }
+.card .grow { flex: 1; display: flex; flex-direction: column; }
+.card .grow h2 { text-transform: none; letter-spacing: 0; }
+.card .grow h2 span { text-transform: uppercase; letter-spacing: 0.08em; }
+.card .lines { flex: 1; min-height: 0.55in; background: repeating-linear-gradient(to bottom, transparent 0, transparent 0.27in, #999 0.27in, #999 calc(0.27in + 1px)); }
+.card footer { font-size: 8.5pt; color: #555; display: flex; justify-content: space-between; }
+#printArea { display:none; }
+@page { size: letter; margin: 0.5in; }
+@media print {
+  body { background:#fff; }
+  .bar, main, #toast { display:none !important; }
+  #printArea { display:block; }
+  .card { break-inside: avoid; }
+  .card .safety, .card .grown { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Weekend Project Cards</h1>
+  <div class="tabs">
+    <button data-tab="ready" class="on">Ready-made cards</button>
+    <button data-tab="make">Make your own card</button>
+    <button data-tab="ai">Ask an AI for a new card</button>
+  </div>
+</div>
+<main>
+
+<!-- ======== READY-MADE ======== -->
+<section id="tab-ready">
+  <div class="panel help">
+    <b>How to use this</b>
+    <ol>
+      <li>Pick a card below and press <b>Print this card</b>.</li>
+      <li>In the print window, choose <b>Letter</b> paper and scale <b>100%</b>. Turn off <b>Headers and footers</b> if you see that choice. Press <b>Print</b>.</li>
+      <li>Hand the card to the kids. Steps marked <b>GROWN-UP STEP</b> are for an adult to do.</li>
+    </ol>
+    <p class="muted">Each card fits on one page. Nothing needs a screen once it is printed.</p>
+  </div>
+  <div class="list" id="readyList"></div>
+  <div class="panel">
+    <h2 id="readyTitle">Preview</h2>
+    <div class="preview-wrap"><div class="paper" id="readyPreview"></div></div>
+  </div>
+</section>
+
+<!-- ======== MAKE YOUR OWN ======== -->
+<section id="tab-make" hidden>
+  <div class="panel help">
+    <b>How to use this</b>
+    <ol>
+      <li>Fill in the boxes. Put <b>one thing per line</b> in the bigger boxes.</li>
+      <li>For a step that an adult must do (heat, knives, power tools), start the line with <b>GROWN-UP:</b> and it gets a black label on the card.</li>
+      <li>Watch the preview at the bottom change as you type.</li>
+      <li>Press <b>Print my card</b>. If the preview runs past the bottom edge, make the steps shorter.</li>
+    </ol>
+    <p class="muted">Your card is kept in this browser until you start a new one. Nothing is sent anywhere.</p>
+  </div>
+  <div class="panel">
+    <button class="btn" id="startBlank">Start a blank card</button>
+    <label for="copyFrom">Or start from a ready-made card:</label>
+    <select id="copyFrom"></select>
+    <div class="three">
+      <div><label>Kind of project <span class="hint">(for example: Kitchen science)</span></label><input data-f="kind"></div>
+      <div><label>Title</label><input data-f="title"></div>
+      <div><label>Time <span class="hint">(for example: 45 min)</span></label><input data-f="time"></div>
+    </div>
+    <label>One-line description</label><input data-f="tagline">
+    <div class="two">
+      <div><label>Mess</label><select data-f="mess"><option>Low</option><option>Medium</option><option>High</option></select></div>
+      <div><label>Ages <span class="hint">(for example: 9 and up)</span></label><input data-f="ages"></div>
+    </div>
+    <div class="two">
+      <div><label>What you need <span class="hint">(up to 6 lines)</span></label><textarea data-f="materials"></textarea></div>
+      <div><label>Safety rules kids can read <span class="hint">(2 to 4 lines)</span></label><textarea data-f="safety"></textarea></div>
+    </div>
+    <label>Swap idea if something is missing <span class="hint">(optional)</span></label><input data-f="swap">
+    <label>Steps <span class="hint">(up to 8 lines; start a line with GROWN-UP: for adult steps)</span></label><textarea data-f="steps" style="min-height:170px"></textarea>
+    <div class="two">
+      <div><label>What to notice <span class="hint">(up to 4 lines)</span></label><textarea data-f="notice"></textarea></div>
+      <div><label>Clean up <span class="hint">(up to 4 lines)</span></label><textarea data-f="cleanup"></textarea></div>
+    </div>
+    <label>Try next idea</label><input data-f="next">
+    <p>
+      <button class="btn go" id="printMine">Print my card</button>
+      <button class="btn" id="saveMine">Save card file</button>
+      <button class="btn" id="openMine">Open card file</button>
+      <input type="file" id="fileIn" accept=".json,application/json" hidden>
+    </p>
+  </div>
+  <div class="panel">
+    <h2>Preview</h2>
+    <div class="preview-wrap"><div class="paper" id="minePreview"></div></div>
+  </div>
+</section>
+
+<!-- ======== AI ======== -->
+<section id="tab-ai" hidden>
+  <div class="panel help">
+    <b>How to use this</b>
+    <ol>
+      <li>Fill in the four boxes below.</li>
+      <li>Press <b>Copy the request</b>.</li>
+      <li>Open any AI chat app (such as ChatGPT, Claude or Gemini). Click in the message box, paste (hold <kbd>Ctrl</kbd> and press <kbd>V</kbd>, or <kbd>⌘</kbd> and <kbd>V</kbd> on a Mac), and send it.</li>
+      <li>The AI answers with a block of text that starts with <code>{</code>. Copy all of its answer.</li>
+      <li>Paste it in the box at the bottom of this page and press <b>Make the card</b>. Then check it and print it from the <b>Make your own card</b> tab.</li>
+    </ol>
+    <p class="muted">Always read an AI's card before you use it. Check that the safety rules make sense and that no step needs something dangerous.</p>
+  </div>
+  <div class="panel">
+    <div class="two">
+      <div><label>Kind of project</label><select id="aiKind"><option>Kitchen science</option><option>Garage lab</option><option>Clay</option><option>Outdoor science</option><option>Art</option></select></div>
+      <div><label>Time you have</label><input id="aiTime" value="1 hour"></div>
+    </div>
+    <label>Project idea <span class="hint">(or leave as "surprise me")</span></label><input id="aiIdea" value="surprise me">
+    <label>What you have on hand <span class="hint">(or "a normal kitchen")</span></label><input id="aiHave" value="a normal kitchen and garage">
+    <label>Who is doing it</label><input id="aiWho" value="kids ages 7 to 12, with a grown-up nearby">
+    <p><button class="btn go" id="copyAi">Copy the request</button></p>
+    <div class="prompt" id="aiPrompt"></div>
+  </div>
+  <div class="panel">
+    <h2>Paste the AI's answer here</h2>
+    <textarea id="aiAnswer" placeholder='{ "kind": "Kitchen science", "title": ... }' style="min-height:160px"></textarea>
+    <p><button class="btn go" id="useAi">Make the card</button></p>
+  </div>
+</section>
+
+</main>
+<div id="printArea"></div>
+<div id="toast"></div>
+
+<script type="application/json" id="cardData">[{"slug": "kitchen-cabbage-color-changer", "kind": "Kitchen science", "title": "Cabbage Juice Color Changer", "tagline": "Turn purple cabbage into a liquid that changes color for acids and bases.", "time": "45 min", "mess": "Medium", "ages": "9 and up", "materials": ["Half a head of red (purple) cabbage", "Hot water from a kettle or pot", "Big bowl, strainer and a pitcher", "6 clear cups or glasses", "Spoons and a marker with tape for labels", "Test liquids: vinegar, lemon juice, baking soda, seltzer, milk, dish soap in water"], "swap": "No cabbage? Blueberry or blackberry juice changes color too, just less dramatically.", "safety": ["Never taste or drink the test cups, even the ones made from food.", "Hot water and knives are grown-up steps.", "Only use the test liquids on this card. Never mix in cleaners like bleach or ammonia.", "Wipe up spills right away so no one slips."], "steps": ["GROWN-UP: Chop the cabbage into small pieces and put it in the big bowl.", "GROWN-UP: Pour in hot water until the cabbage is just covered.", "Wait 10 minutes and stir now and then. The water turns deep purple.", "Strain the purple juice into the pitcher. Let it cool.", "Label each cup with one test liquid, plus one cup marked \"plain water.\"", "Pour about 1 inch of cabbage juice into every cup.", "Add a spoonful of each test liquid to its cup and stir. Watch closely.", "Line the cups up from pinkest to greenest and guess which are acids and which are bases."], "notice": ["Acids (vinegar, lemon) turn the juice pink or red.", "Bases (baking soda) turn it blue or green.", "Plain water stays purple. That is your \"neutral\" color.", "Add vinegar to the baking soda cup. What happens to the color, and why does it fizz?"], "cleanup": ["Pour the cups down the sink with lots of running water.", "Cabbage scraps go in compost or trash.", "Wash cups and spoons right away; cabbage juice can stain.", "Wipe the counter and wash your hands."], "next": "Test other things from the kitchen. Make a prediction first."}, {"slug": "garage-nail-electromagnet", "kind": "Garage lab", "title": "Nail Electromagnet", "tagline": "Make a magnet you can switch on and off with a battery.", "time": "40 min", "mess": "Low", "ages": "9 and up", "materials": ["1 big iron or steel nail or bolt (about 3 inches)", "About 3 feet of thin insulated wire (22 to 26 gauge)", "1 fresh D or C battery (1.5 volt)", "Electrical tape", "Wire strippers or scissors", "A pile of paper clips or small steel washers"], "swap": "No thin wire? Bell wire or wire from an old phone charger cable works.", "safety": ["Use one regular 1.5 volt battery only. Never a wall outlet, car battery or battery pack.", "Connect the wire for about 10 seconds at a time. The wire and battery get warm fast.", "If anything gets hot to touch, let go and disconnect.", "Stripping wire with a blade is a grown-up step."], "steps": ["GROWN-UP: Strip about 1 inch of plastic off each end of the wire.", "Leave a 6 inch tail, then wrap the wire tightly around the nail, all in one direction.", "Wrap at least 30 loops. Count them as you go.", "Tape one bare end to the flat bottom of the battery.", "Touch the other bare end to the bump on top of the battery and hold it there.", "While connected, dip the nail tip in the paper clips and lift. Count them.", "Let go of the wire. Watch what the paper clips do.", "Rest 30 seconds, then unwrap or add loops and test again."], "notice": ["The nail is only a magnet while the wire touches both ends of the battery.", "More loops usually means more paper clips. Did your count change?", "Does the nail stay a little magnetic after you disconnect?", "Hold a compass near the nail with the power on and off."], "cleanup": ["Untape the wire from the battery so it does not drain.", "Put the battery back in its package or a box, not loose in a drawer with metal.", "Coil the wire and keep it with the nail for next time.", "Sweep up any bits of wire plastic."], "next": "Make a chart of loops vs. paper clips. What would make it stronger?"}, {"slug": "clay-pinch-pot-creature", "kind": "Clay", "title": "Pinch Pot Creature", "tagline": "Shape a little pot from a ball of clay, then turn it into a creature.", "time": "1 hr + drying", "mess": "Medium", "ages": "7 and up", "materials": ["Air-dry clay, about the size of an orange per person", "A small cup of water", "Craft mat, cardboard or a placemat to work on", "A toothpick or paper clip for details", "An old fork and a spoon", "Optional later: acrylic paint and brushes"], "swap": "Using kiln clay instead? Follow the studio's rules. Air-dry clay never goes in an oven or kiln.", "safety": ["Keep clay out of mouths, and wash hands before snacks.", "Use only toothpicks, forks and spoons as tools. Sharp craft knives are grown-up only.", "Do not bake air-dry clay. Let it dry on its own.", "Wipe clay dust with a damp cloth. Do not sweep or blow it."], "steps": ["Roll your clay into a smooth ball in your hands.", "Push your thumb into the middle, almost to the bottom.", "Pinch the wall between your thumb and fingers, turning the ball a little each time.", "Keep pinching and turning until the walls are even, about as thick as a pencil.", "Wet a finger and smooth any cracks.", "Make feet, ears, a tail or a face from small pieces of clay.", "Attach each piece by scratching both surfaces with a fork, adding a dab of water and pressing them together.", "Use the toothpick to draw eyes, scales or fur. Set it somewhere safe to dry for 1 to 2 days."], "notice": ["Clay that dries out cracks. Water helps, but too much makes it mushy.", "Scratched and wet pieces stick much better than smooth ones.", "The pot gets lighter in color as it dries.", "Does your creature shrink a little by the time it is dry?"], "cleanup": ["Wrap leftover clay tightly in plastic so it stays soft.", "Scrape clay off tools and the mat into the trash, not the sink.", "Wipe the table with a damp cloth.", "Wash hands and tools in a bucket first, then dump the water outside."], "next": "Make a lid, or paint your creature once it is fully dry."}]
+</script>
+<script>
+"use strict";
+const READY = JSON.parse(document.getElementById("cardData").textContent);
+const KEY = "weekend-project-card-v1";
+const LIST_FIELDS = ["materials","safety","steps","notice","cleanup"];
+const LIMITS = { materials:6, safety:4, steps:8, notice:4, cleanup:4 };
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 2800); }
+function step(s) { const m = /^\s*GROWN[- ]?UP( STEP)?:\s*/i.exec(s); return m ? '<span class="grown">GROWN-UP STEP</span>' + esc(s.slice(m[0].length)) : esc(s); }
+function li(arr, f) { return (arr || []).filter(x => String(x).trim()).map(x => "<li>" + (f ? f(x) : esc(x)) + "</li>").join(""); }
+
+function cardHtml(c) {
+  return `<div class="card">
+<header><div><span class="kind">${esc(c.kind)}</span><h1>${esc(c.title)}</h1><p class="tagline">${esc(c.tagline)}</p></div>
+<div class="facts"><div><b>Time</b> ${esc(c.time)}</div><div><b>Mess</b> ${esc(c.mess)}</div><div><b>Ages</b> ${esc(c.ages)}</div></div></header>
+<div class="row"><section><h2>What you need</h2><ul class="check">${li(c.materials)}</ul>${c.swap ? `<p class="alt">${esc(c.swap)}</p>` : ""}</section>
+<section class="safety"><h2>Safety first</h2><ul>${li(c.safety)}</ul></section></div>
+<section><h2>Steps</h2><ol class="steps">${li(c.steps, step)}</ol></section>
+<div class="row"><section class="notice"><h2>What to notice</h2><ul>${li(c.notice)}</ul></section>
+<section><h2>Clean up</h2><ul>${li(c.cleanup)}</ul></section></div>
+<section class="box grow"><h2><span>Try next:</span> ${esc(c.next)}</h2><div class="lines"></div></section>
+<footer><span>Weekend project card</span><span>Date tried: ____________</span></footer>
+</div>`;
+}
+function printCard(c) { document.getElementById("printArea").innerHTML = cardHtml(c); window.print(); }
+
+// ---- tabs ----
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+function showTab(t) {
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  ["ready","make","ai"].forEach(x => document.getElementById("tab-" + x).hidden = x !== t);
+  window.scrollTo(0, 0);
+}
+
+// ---- ready-made ----
+const rl = document.getElementById("readyList");
+READY.forEach((c, i) => {
+  const d = document.createElement("div"); d.className = "pick";
+  d.innerHTML = `<div class="k">${esc(c.kind)}</div><h3>${esc(c.title)}</h3><div>${esc(c.tagline)}</div><div class="muted">${esc(c.time)} · Mess: ${esc(c.mess)} · Ages ${esc(c.ages)}</div>
+    <button class="btn go">Print this card</button><button class="btn">See it</button>`;
+  const [p, s] = d.querySelectorAll("button");
+  p.addEventListener("click", () => printCard(c));
+  s.addEventListener("click", () => showReady(i, true));
+  rl.appendChild(d);
+});
+function showReady(i, scroll) {
+  document.getElementById("readyTitle").textContent = "Preview: " + READY[i].title;
+  document.getElementById("readyPreview").innerHTML = cardHtml(READY[i]);
+  if (scroll) document.getElementById("readyTitle").scrollIntoView({ behavior:"smooth" });
+}
+showReady(0, false);
+
+// ---- make your own ----
+const blank = { kind:"", title:"", tagline:"", time:"", mess:"Low", ages:"", materials:[], swap:"", safety:[], steps:[], notice:[], cleanup:[], next:"" };
+let mine;
+try { mine = JSON.parse(localStorage.getItem(KEY)); } catch (e) { mine = null; }
+if (!mine) mine = JSON.parse(JSON.stringify(READY[0]));
+const sel = document.getElementById("copyFrom");
+sel.innerHTML = `<option value="">Choose a card...</option>` + READY.map((c, i) => `<option value="${i}">${esc(c.title)}</option>`).join("");
+sel.addEventListener("change", () => { if (sel.value === "") return; loadMine(JSON.parse(JSON.stringify(READY[+sel.value]))); sel.value = ""; toast("Copied. Change anything you like."); });
+document.getElementById("startBlank").addEventListener("click", () => { loadMine(JSON.parse(JSON.stringify(blank))); toast("Blank card ready."); });
+function loadMine(c) {
+  mine = Object.assign({}, blank, c);
+  document.querySelectorAll("[data-f]").forEach(el => { const f = el.dataset.f; el.value = LIST_FIELDS.includes(f) ? (mine[f] || []).map(s => /^GROWN[- ]?UP/i.test(s) ? s.replace(/^\s*GROWN[- ]?UP( STEP)?:\s*/i, "GROWN-UP: ") : s).join("\n") : (mine[f] || ""); });
+  saveMine(); renderMine();
+}
+function saveMine() { try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (e) {} }
+function renderMine() {
+  document.getElementById("minePreview").innerHTML = cardHtml(mine);
+}
+document.querySelectorAll("[data-f]").forEach(el => el.addEventListener("input", () => {
+  const f = el.dataset.f;
+  mine[f] = LIST_FIELDS.includes(f) ? el.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : el.value;
+  saveMine(); renderMine();
+}));
+document.getElementById("printMine").addEventListener("click", () => {
+  const over = LIST_FIELDS.filter(f => (mine[f] || []).length > LIMITS[f]);
+  if (over.length) toast("Heads up: some lists are longer than usual, so the card may spill onto a second page.");
+  printCard(mine);
+});
+function download(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+document.getElementById("saveMine").addEventListener("click", () => download((mine.title || "my-card").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".json", JSON.stringify(mine, null, 2), "application/json"));
+document.getElementById("openMine").addEventListener("click", () => document.getElementById("fileIn").click());
+document.getElementById("fileIn").addEventListener("change", ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  f.text().then(t => { loadMine(cleanCard(JSON.parse(t))); toast("Card opened."); }).catch(() => toast("That file is not a card file."));
+  ev.target.value = "";
+});
+loadMine(mine);
+
+// ---- AI ----
+function aiPrompt() {
+  const g = id => document.getElementById(id).value.trim();
+  return `Make a one-page weekend project card for kids.
+
+Kind of project: ${g("aiKind")}
+Project idea: ${g("aiIdea") || "surprise me"}
+What we have on hand: ${g("aiHave") || "a normal kitchen"}
+Time we have: ${g("aiTime") || "1 hour"}
+Who is doing it: ${g("aiWho") || "kids with a grown-up nearby"}
+
+Rules:
+1. Pick a project that works with what we have. If something might be missing, give a swap idea instead of a shopping trip.
+2. Safety: 2 to 4 short rules the kids can read themselves, in plain words (for example "Never taste the test cups."). Any step with heat, sharp tools, power tools, electricity beyond one small battery, or anything that should not be mixed must start with "GROWN-UP: ". Never use household cleaners, fire, or wall power in a kid project.
+3. Keep it short so it fits one printed page: at most 6 materials, 4 safety rules, 8 steps, 4 "what to notice" items and 4 clean-up items. Each step is one or two short sentences. "What to notice" asks questions and explains what they will see.
+4. US spelling. No em dashes.
+5. Answer with only this JSON and nothing else:
+{
+  "kind": "",
+  "title": "",
+  "tagline": "one line",
+  "time": "",
+  "mess": "Low or Medium or High",
+  "ages": "",
+  "materials": [],
+  "swap": "",
+  "safety": [],
+  "steps": [],
+  "notice": [],
+  "cleanup": [],
+  "next": "one try-next idea"
+}`;
+}
+function refreshAi() { document.getElementById("aiPrompt").textContent = aiPrompt(); }
+["aiKind","aiTime","aiIdea","aiHave","aiWho"].forEach(id => document.getElementById(id).addEventListener("input", refreshAi));
+refreshAi();
+document.getElementById("copyAi").addEventListener("click", () => copyText(aiPrompt()));
+function copyText(t) {
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(() => toast("Copied. Now paste it into your AI chat app."), () => fallbackCopy(t));
+  else fallbackCopy(t);
+}
+function fallbackCopy(t) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("Copied. Now paste it into your AI chat app."); } catch (e) { toast("Could not copy. Select the text with your mouse and copy it."); } ta.remove(); }
+function cleanCard(o) {
+  const c = Object.assign({}, blank);
+  Object.keys(blank).forEach(k => { if (o[k] == null) return; c[k] = LIST_FIELDS.includes(k) ? (Array.isArray(o[k]) ? o[k].map(String) : String(o[k]).split(/\n/)) : String(o[k]); });
+  return c;
+}
+document.getElementById("useAi").addEventListener("click", () => {
+  const raw = document.getElementById("aiAnswer").value;
+  const a = raw.indexOf("{"), b = raw.lastIndexOf("}");
+  try {
+    if (a < 0 || b < a) throw new Error();
+    const card = cleanCard(JSON.parse(raw.slice(a, b + 1)));
+    loadMine(card); showTab("make"); toast("Card made. Read it over, then press Print my card.");
+  } catch (e) { toast("That doesn't look like the AI's card answer. Copy all of the AI's answer and try again."); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Email Digest: Prompt Maker</title>
+<style>
+:root { --ink:#1f2328; --muted:#59606a; --line:#d6dae0; --bg:#f7f6f3; --accent:#9a4a17; --go:#2f7d4f; --warn:#fff3d6; --warnline:#e6c46f; }
+* { box-sizing:border-box; }
+body { margin:0; font:18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+.bar { background:var(--accent); color:#fff; padding:14px 18px; }
+.bar h1 { font-size:24px; margin:0; } .bar p { margin:2px 0 0; opacity:.92; }
+main { max-width:900px; margin:0 auto; padding:10px 18px 60px; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 20px; margin:16px 0; }
+.panel h2 { margin:0 0 8px; font-size:22px; }
+.step { display:inline-block; background:var(--accent); color:#fff; border-radius:50%; width:30px; height:30px; text-align:center; line-height:30px; font-weight:700; margin-right:8px; }
+label { display:block; font-weight:600; margin:10px 0 2px; }
+.hint { font-weight:400; color:var(--muted); font-size:15px; }
+input, select, textarea { font:inherit; font-size:17px; padding:6px 8px; border:1px solid #b9c0c8; border-radius:6px; width:100%; background:#fff; }
+textarea { min-height:90px; }
+.kid { display:grid; grid-template-columns:1.1fr .7fr 1.3fr 1fr 40px; gap:8px; align-items:end; margin:6px 0; }
+.kid label { margin:0; font-size:14px; color:var(--muted); font-weight:600; }
+.checks { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:4px 12px; }
+.checks label { font-weight:400; margin:0; display:flex; gap:8px; align-items:center; }
+.checks input { width:auto; }
+button.btn { font:inherit; font-size:17px; padding:10px 18px; border-radius:9px; border:1px solid #b9c0c8; background:#eef0f2; cursor:pointer; margin:8px 8px 0 0; font-weight:600; }
+button.go { background:var(--go); color:#fff; border-color:var(--go); font-size:19px; }
+button.small { font-size:15px; padding:6px 10px; margin:0; }
+.prompt { white-space:pre-wrap; background:#f3f4f6; border:1px solid var(--line); border-radius:8px; padding:12px 16px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:14.5px; max-height:420px; overflow:auto; }
+.note { background:var(--warn); border:1px solid var(--warnline); border-radius:8px; padding:8px 14px; margin:10px 0; }
+.muted { color:var(--muted); font-size:15px; }
+ol li, ul li { margin:6px 0; }
+kbd { background:#eef1ed; border:1px solid #c9d0cb; border-radius:4px; padding:0 6px; font:inherit; font-size:15px; }
+#toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px; border-radius:8px; display:none; }
+@media (max-width:700px) { .kid { grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>School Email Digest</h1>
+  <p>Turns a week of school emails into one short list of what's due and what's coming up.</p>
+</div>
+<main>
+
+<div class="panel">
+  <h2>What this is</h2>
+  <p>Schools send a lot of email: newsletters, teacher notes, sign-ups, forms. This page writes a set of instructions (a "prompt") for an AI chat app. You paste the prompt into the AI, and it reads your last week of school email and gives you back:</p>
+  <ul>
+    <li><b>To do:</b> forms, sign-ups and things to send in, earliest first.</li>
+    <li><b>Calendar:</b> one line per event, ready to paste into the <a href="../week-planner/week-planner.html">Family Week Planner</a>.</li>
+    <li><b>Already handled</b> and <b>skipped</b> emails, so you know nothing was missed.</li>
+  </ul>
+  <div class="note"><b>What you need:</b> an AI chat app that is allowed to read your email. Claude, ChatGPT and Gemini can each be connected to Gmail, and some to Outlook, in their settings. If yours isn't connected, the AI can't see your email and this won't work. The AI only reads; the prompt tells it never to reply, click links or delete anything.</div>
+</div>
+
+<div class="panel">
+  <h2><span class="step">1</span>Your kids and their schools</h2>
+  <p class="muted">A first name or a nickname is enough. The AI uses this to sort events by kid.</p>
+  <div id="kids"></div>
+  <button class="btn small" id="addKid">Add another kid</button>
+</div>
+
+<div class="panel">
+  <h2><span class="step">2</span>Where school email comes from</h2>
+  <label>Email addresses or endings the school uses <span class="hint">(one per line; look at a school email and copy the part after the @, like <code>myschooldistrict.org</code>)</span></label>
+  <textarea id="senders" placeholder="myschooldistrict.org&#10;afterschoolprogram@example.com"></textarea>
+  <label>School apps that send you email <span class="hint">(tick any you've seen)</span></label>
+  <div class="checks" id="apps"></div>
+  <label>Anything else to look for <span class="hint">(optional, for example: PTA, team name, the coach's name)</span></label>
+  <input id="extra">
+</div>
+
+<div class="panel">
+  <h2><span class="step">3</span>A few choices</h2>
+  <label>How many days of email to read</label>
+  <select id="days"><option>7</option><option>10</option><option>14</option></select>
+  <label>Which email account <span class="hint">(optional, only if the AI is connected to more than one)</span></label>
+  <input id="account" placeholder="for example: my personal email">
+</div>
+
+<div class="panel">
+  <h2><span class="step">4</span>Copy your prompt</h2>
+  <p><button class="btn go" id="copy">Copy the prompt</button><button class="btn" id="dl">Save it as a text file</button></p>
+  <div class="prompt" id="out"></div>
+  <p class="muted">What you type here stays on this computer. When you paste the prompt into an AI app, that app reads your email to do the job, so use one you trust.</p>
+</div>
+
+<div class="panel">
+  <h2><span class="step">5</span>Run it each week</h2>
+  <ol>
+    <li>Open your AI chat app (on the computer or the phone app).</li>
+    <li>Start a new chat. Click in the message box.</li>
+    <li>Paste the prompt: hold <kbd>Ctrl</kbd> and press <kbd>V</kbd> (on a Mac, hold <kbd>⌘</kbd> and press <kbd>V</kbd>). On a phone, press and hold in the box and choose <b>Paste</b>.</li>
+    <li>Press send. It may take a minute or two while it reads.</li>
+    <li>Read the list. If a date looks wrong, open that email yourself to check. The AI is told to mark anything it isn't sure about.</li>
+    <li>To put the events on a calendar, copy the lines under <b>Calendar</b> and paste them into the <b>Paste a list of events</b> box in the <a href="../week-planner/week-planner.html">Family Week Planner</a>.</li>
+  </ol>
+  <p class="muted">Tip: save the prompt in a note on your phone so you can paste it every Sunday. Some AI apps can also run a saved prompt on a schedule by themselves; look for "scheduled tasks" or "routines" in your app.</p>
+</div>
+
+</main>
+<div id="toast"></div>
+<script>
+"use strict";
+const KEY = "school-digest-maker-v1";
+const APPS = ["ParentSquare","Schoology","Canvas","Google Classroom","SignUpGenius","Smore newsletters","Remind","PowerSchool","Infinite Campus","Seesaw","ClassDojo","Konstella","Yearbook companies (Jostens, Treering)"];
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S) S = { kids:[{ name:"", grade:"", school:"", teacher:"" }], senders:"", apps:[], extra:"", days:"7", account:"" };
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 2600); }
+
+function renderKids() {
+  const box = document.getElementById("kids"); box.innerHTML = "";
+  S.kids.forEach((k, i) => {
+    const d = document.createElement("div"); d.className = "kid";
+    d.innerHTML = `<div><label>Name or nickname</label><input data-k="name" value="${esc(k.name)}" placeholder="Kid ${i + 1}"></div>
+      <div><label>Grade</label><input data-k="grade" value="${esc(k.grade)}" placeholder="3rd"></div>
+      <div><label>School (short name is fine)</label><input data-k="school" value="${esc(k.school)}" placeholder="Lincoln Elementary"></div>
+      <div><label>Teacher (optional)</label><input data-k="teacher" value="${esc(k.teacher)}"></div>
+      <div><button class="btn small" title="Remove">✕</button></div>`;
+    d.querySelectorAll("input").forEach(el => el.addEventListener("input", () => { k[el.dataset.k] = el.value; save(); out(); }));
+    d.querySelector("button").addEventListener("click", () => { S.kids.splice(i, 1); if (!S.kids.length) S.kids.push({ name:"", grade:"", school:"", teacher:"" }); save(); renderKids(); out(); });
+    box.appendChild(d);
+  });
+}
+function renderApps() {
+  document.getElementById("apps").innerHTML = APPS.map(a => `<label><input type="checkbox" value="${esc(a)}" ${S.apps.includes(a) ? "checked" : ""}> ${esc(a)}</label>`).join("");
+  document.querySelectorAll("#apps input").forEach(el => el.addEventListener("change", () => { S.apps = [...document.querySelectorAll("#apps input:checked")].map(x => x.value); save(); out(); }));
+}
+
+function prompt() {
+  const kids = S.kids.filter(k => k.name.trim() || k.school.trim());
+  const kidLines = kids.length ? kids.map((k, i) => `   - ${k.name.trim() || "Kid " + (i + 1)}${k.grade.trim() ? ", " + k.grade.trim() + " grade" : ""}${k.school.trim() ? ", " + k.school.trim() : ""}${k.teacher.trim() ? ", teacher " + k.teacher.trim() : ""}`).join("\n") : "   - [add your kids, their grades and schools]";
+  const names = kids.map(k => k.name.trim()).filter(Boolean);
+  const senders = S.senders.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const look = [];
+  senders.forEach(s => look.push(`   - From or to ${s}${/@/.test(s) ? "" : " (parents are often BCC'd, so check mail sent to me from this address too)"}`));
+  if (S.apps.length) look.push("   - School apps: " + S.apps.join(", "));
+  if (S.extra.trim()) look.push("   - Also: " + S.extra.trim());
+  if (names.length) look.push("   - Any email that names " + names.join(" or "));
+  if (!look.length) look.push("   - Email from my kids' schools, teachers, and school apps");
+  return `Make this week's school email digest for me.
+
+Rules first: this is read only. Never open links, fill in forms, reply, forward, label, archive or delete anything.
+
+1. Search my email${S.account.trim() ? " (" + S.account.trim() + ")" : ""} for the last ${S.days} days of school email:
+${look.join("\n")}
+   Read each email in full, not just the preview.
+2. My kids and their schools:
+${kidLines}
+3. Write the digest with these sections:
+   - To do: a table with Due, Who, What, Source. Deadlines, forms, sign-ups, things to send in. Mark optional items. Earliest first.
+   - Calendar: one line per event, written exactly like this so I can paste it into my calendar planner:
+     YYYY-MM-DD | HH:MM or all day | Kid | Event | Place
+     Use 24-hour time. Flag anything unclear, or that only one email mentions.
+   - Already handled: emails where I already replied or acted.
+   - Skipped: one line counting ads, promos and past events.
+4. List links and forms by name only; never open or act on them. If a date is unclear, say so instead of guessing. Use US spelling. Keep it to one screen if you can.`;
+}
+function out() { document.getElementById("out").textContent = prompt(); }
+
+["senders","extra","days","account"].forEach(id => {
+  const el = document.getElementById(id); el.value = S[id];
+  el.addEventListener("input", () => { S[id] = el.value; save(); out(); });
+});
+document.getElementById("addKid").addEventListener("click", () => { S.kids.push({ name:"", grade:"", school:"", teacher:"" }); save(); renderKids(); out(); });
+function copyText(t) {
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(() => toast("Copied. Now paste it into your AI chat app."), () => fallback(t));
+  else fallback(t);
+}
+function fallback(t) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("Copied. Now paste it into your AI chat app."); } catch (e) { toast("Could not copy. Select the text with your mouse and copy it."); } ta.remove(); }
+document.getElementById("copy").addEventListener("click", () => copyText(prompt()));
+document.getElementById("dl").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([prompt()], { type:"text/plain" })); a.download = "school-digest-prompt.txt"; a.click(); });
+renderKids(); renderApps(); out();
+</script>
+</body>
+</html>

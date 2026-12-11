@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Shopping and Selling Helper for Teens</title>
+<style>
+:root { --ink:#1f2328; --muted:#59606a; --line:#d6dae0; --bg:#f7f6f3; --accent:#9a4a17; --go:#2f7d4f; --warn:#fff3d6; --warnline:#e6c46f; }
+* { box-sizing:border-box; }
+body { margin:0; font:18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+.bar { background:var(--accent); color:#fff; padding:14px 18px; }
+.bar h1 { font-size:24px; margin:0; } .bar p { margin:2px 0 0; opacity:.92; }
+main { max-width:900px; margin:0 auto; padding:10px 18px 60px; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 20px; margin:16px 0; }
+.panel h2 { margin:0 0 8px; font-size:22px; }
+.prompt { white-space:pre-wrap; background:#f3f4f6; border:1px solid var(--line); border-radius:8px; padding:12px 16px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:15px; }
+button.btn { font:inherit; font-size:17px; padding:9px 16px; border-radius:9px; border:1px solid var(--go); background:var(--go); color:#fff; cursor:pointer; margin:8px 8px 4px 0; font-weight:700; }
+button.plain { background:#eef0f2; color:var(--ink); border-color:#b9c0c8; }
+.note { background:var(--warn); border:1px solid var(--warnline); border-radius:8px; padding:8px 14px; margin:10px 0; }
+.muted { color:var(--muted); font-size:15px; }
+ol li, ul li { margin:6px 0; }
+kbd { background:#eef1ed; border:1px solid #c9d0cb; border-radius:4px; padding:0 6px; font:inherit; font-size:15px; }
+nav a { display:inline-block; margin:4px 10px 4px 0; font-weight:700; color:var(--accent); }
+#toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px; border-radius:8px; display:none; }
+@media print {
+  .bar, nav, .noprint, button { display:none !important; }
+  body { background:#fff; font-size:12pt; }
+  .panel { display:none; border:0; padding:0; }
+  .panel.guide { display:block; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>AI Shopping and Selling Helper for Teens</h1>
+  <p>Ready-made AI prompts for finding things online, writing about your own art, and checking a price, plus a one-page guide to checking AI answers.</p>
+</div>
+<main>
+
+<div class="panel">
+  <h2>How this works</h2>
+  <ol>
+    <li>Pick a prompt below and press <b>Copy</b>.</li>
+    <li>Open the AI chat app you use. Click in the message box and paste: hold <kbd>Ctrl</kbd> and press <kbd>V</kbd> (on a Mac, <kbd>⌘</kbd> and <kbd>V</kbd>). On a phone, press and hold, then <b>Paste</b>.</li>
+    <li>Change the words in [square brackets] to your own, then send.</li>
+    <li>Check the answer before you do anything with it. Use the <a href="#guide">checking guide</a> at the bottom.</li>
+  </ol>
+  <div class="note"><b>The AI only suggests.</b> You do all the searching, clicking, buying and posting yourself. Never give an AI your password, card number, home address, school or age.</div>
+  <nav><a href="#p1">1. Find things by style and budget</a> <a href="#p2">2. Write about your own art</a> <a href="#p3">3. Check a price</a> <a href="#guide">Checking AI answers</a></nav>
+</div>
+
+<div class="panel" id="p1">
+  <h2>1. Find things by style and budget</h2>
+  <div class="prompt" id="t1">I'm shopping on [website name] for [what: e.g. an art print for my room / a birthday card / a gift for a friend].
+Style I like: [e.g. moody botanicals, minimalist line art, bright retro].
+Colors: [colors]. Size or format: [e.g. 8x10, framed or not]. Budget: $[amount] including shipping.
+
+Please:
+1. Give me 8 to 10 search words or phrases I can type into the site's search to find this style.
+2. Tell me which filters (category, size, color, framing) would help narrow it down.
+3. Tell me what usually changes the price (size, frame, paper) so I can stay under budget.
+Don't name specific products or prices unless you're sure they exist. I'll check everything on the site myself.</div>
+  <button class="btn" data-copy="t1">Copy</button>
+  <p><b>Next step:</b> once you find a few you like, paste in the names and prices you see on the site and ask: "Which of these fits my style and budget best, and why? What am I trading off?"</p>
+</div>
+
+<div class="panel" id="p2">
+  <h2>2. Write about your own art</h2>
+  <p>For entering an art contest or selling your own work on a site for artists. Use it only for art you made yourself.</p>
+  <div class="note"><b>Check the site's AI rules first.</b> Many art sites only accept art made by you. Some say AI may help with words (titles, tags, an artist statement) and brainstorming, but not with the art itself. Work that breaks the rules can be removed.</div>
+  <div class="prompt" id="t2">I'm an artist selling or entering my own original work on [website name].
+Contest or product: [e.g. a holiday card contest / an art print].
+What I made: [describe it in your own words: subject, colors, materials, what inspired it].
+About me: [2 or 3 facts you're comfortable sharing publicly. No school name, town or age.]
+
+Please write:
+1. A short title, 3 options.
+2. 10 to 15 tags or keywords a shopper might search for.
+3. A 2 to 3 sentence artist statement in a friendly, natural voice, using only the facts I gave you.
+Don't invent details about my process or my life.</div>
+  <button class="btn" data-copy="t2">Copy</button>
+  <p><b>Before you post anything:</b> read it out loud. If it says something that isn't true, or doesn't sound like you, change it.</p>
+</div>
+
+<div class="panel" id="p3">
+  <h2>3. Check a price</h2>
+  <div class="prompt" id="t3">I'm thinking about buying [item] on [website name]. The page says $[price] for [size/options]. Shipping is $[shipping]. I have / haven't found a promo code.
+Help me decide if it's a good deal:
+1. What should I compare it to (similar items at other shops), and what search words should I use?
+2. What makes this kind of thing cost more or less (materials, size, handmade vs. mass-produced)?
+3. Questions I should ask myself before buying.
+Don't guess other stores' prices. I'll look them up myself.</div>
+  <button class="btn" data-copy="t3">Copy</button>
+  <p><b>Next step:</b> paste in what you found and ask, "Based on these, is this one fairly priced for what it is?" Then decide for yourself, and check with a parent before spending if that's your family's rule.</p>
+</div>
+
+<div class="panel guide" id="guide">
+  <h2>Checking AI answers: one page</h2>
+  <p class="noprint"><button class="btn plain" id="printGuide">Print this guide</button></p>
+  <p>AI chat tools are fast and sound sure of themselves, even when they're wrong. Use this before you buy, submit or post anything based on what an AI told you.</p>
+  <h3>The 5 checks</h3>
+  <ol>
+    <li><b>Does it exist?</b> AI can invent products, prices, links, rules and quotes. If it names something, find it yourself on the real site. If you can't find it, treat it as made up.</li>
+    <li><b>Is it current?</b> AI may be working from old information. Prices, sales, shipping costs and site rules change. The website today wins over the AI.</li>
+    <li><b>Is it true about you?</b> For anything written for you (a title, tags, an artist statement), cross out every detail you didn't give it. AI fills gaps with confident guesses.</li>
+    <li><b>Does the math add up?</b> Add it yourself: price + shipping + tax - discount. AI is often off on arithmetic and totals.</li>
+    <li><b>Would the rules allow it?</b> Check the site's own rules, not the AI's summary of them.</li>
+  </ol>
+  <h3>Red flags</h3>
+  <ul>
+    <li>A link you didn't get from the real site. Don't click it; search for the site yourself.</li>
+    <li>Very specific numbers with no source ("this print usually sells for $42").</li>
+    <li>"Trust me" answers that won't say where the information came from.</li>
+    <li>Anything asking for a password, card number, address, school or age. The AI never needs these.</li>
+    <li>Pressure to act fast ("buy now before it's gone").</li>
+  </ul>
+  <h3>Good habits</h3>
+  <ul>
+    <li>Ask: "How sure are you, and how could I check this?" Then actually check.</li>
+    <li>Ask the same question a different way. If the answers disagree, slow down.</li>
+    <li>Keep your own words in anything public. If it doesn't sound like you, rewrite it.</li>
+    <li>You make the final call. The AI is a helper, not the decider.</li>
+  </ul>
+  <h3>Quick practice (with a parent)</h3>
+  <p>Ask the AI for "three popular art prints under $30 on [website name], with links." Then try to find each one on the real site. How many were real, in stock and actually under $30 with shipping?</p>
+</div>
+
+</main>
+<div id="toast"></div>
+<script>
+"use strict";
+function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 2600); }
+function copyText(t) {
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(() => toast("Copied. Now paste it into your AI chat app."), () => fallback(t));
+  else fallback(t);
+}
+function fallback(t) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("Copied. Now paste it into your AI chat app."); } catch (e) { toast("Could not copy. Select the text with your mouse and copy it."); } ta.remove(); }
+document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => copyText(document.getElementById(b.dataset.copy).textContent)));
+document.getElementById("printGuide").addEventListener("click", () => window.print());
+</script>
+</body>
+</html>

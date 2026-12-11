@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Parent Toolkit</title>
+<meta name="description" content="Free tools for busy parents: a family week and rides planner, printable weekend project cards, a school email digest, a study coach for teens and an AI helper guide. No sign-up.">
+<style>
+:root { --ink:#1f2328; --muted:#59606a; --line:#d9d6d0; --bg:#f7f6f3; --accent:#9a4a17; --go:#2f7d4f; }
+* { box-sizing:border-box; }
+body { margin:0; font:18px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+header { background:var(--accent); color:#fff; padding:22px 20px; }
+header h1 { margin:0 auto; max-width:900px; font-size:30px; }
+header .back { margin:0 auto 6px; max-width:900px; font-size:16px; } header .back a { color:#fff; }
+header p { margin:6px auto 0; max-width:900px; font-size:18px; opacity:.92; }
+main { max-width:900px; margin:0 auto; padding:10px 20px 50px; }
+.intro { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 20px; margin:18px 0; }
+.intro ol { margin:6px 0; padding-left:26px; } .intro li { margin:4px 0; }
+h2.group { font-size:22px; margin:34px 0 0; color:var(--accent); }
+.tool { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:18px 0; }
+.tool h2 { margin:0 0 6px; font-size:26px; }
+.tool img { width:100%; border:1px solid var(--line); border-radius:8px; margin:8px 0; display:block; }
+.short { font-size:19px; margin:6px 0 4px; }
+.buttons { margin:10px 0 6px; }
+a.btn { display:inline-block; margin:6px 12px 6px 0; padding:12px 22px; border-radius:10px; text-decoration:none; font-weight:700; font-size:19px; }
+a.go { background:var(--go); color:#fff; }
+a.save { background:#ece9e4; color:var(--ink); border:1px solid #c2bcb3; }
+details { border-top:1px solid var(--line); padding:8px 0; }
+summary { cursor:pointer; font-weight:700; font-size:19px; color:var(--accent); padding:6px 0; }
+details ol, details ul { padding-left:26px; } details li { margin:6px 0; }
+.note { background:#fff8e6; border:1px solid #ecd28f; border-radius:8px; padding:8px 14px; margin:10px 0; }
+.muted { color:var(--muted); font-size:16px; }
+kbd { background:#f0eeea; border:1px solid #cfc9c0; border-radius:4px; padding:0 6px; font:inherit; font-size:16px; }
+footer { color:var(--muted); font-size:15px; text-align:center; padding:10px 20px 30px; }
+footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <p class="back"><a href="https://redoxkiln.github.io/">← All my free tools</a></p>
+  <h1>Parent Toolkit</h1>
+  <p>Free tools for busy parents: the family's week and rides, school email, weekend projects, and helping teens use AI well.</p>
+</header>
+<main>
+
+<div class="intro">
+  <b>How this page works</b>
+  <ol>
+    <li>Find a tool below. Each one has a picture and a short sentence about what it does.</li>
+    <li>Press the green <b>▶ Open it</b> button. The tool opens right here in your web browser. There is nothing to install and no account to make.</li>
+    <li>Press <b>How to use this</b> under a tool for simple step-by-step help.</li>
+    <li>Want to keep it? Press <b>⬇ Save to my computer</b>. Later, double-click the saved file and it opens, even with no internet.</li>
+  </ol>
+  <p class="muted">Everything you type stays on your own computer. Nothing is sent anywhere. The last three tools write instructions for an AI chat app; the AI app only sees them when you paste them in yourself.</p>
+</div>
+
+<h2 class="group">No AI needed</h2>
+
+<!-- ============ WEEK PLANNER ============ -->
+<div class="tool" id="week">
+  <h2>Family week and rides planner</h2>
+  <p class="short">Puts everyone's practices, appointments and school events for the week in one place, shows who is driving to each one, and warns you about rides that still need a driver.</p>
+  <img src="images/week-planner.jpg" alt="The week planner showing a made-up family's week, with each event's time, who it is for, and a green label for who is driving or a red label when a ride still needs a driver.">
+  <div class="buttons">
+    <a class="btn go" href="week-planner/week-planner.html">▶ Open it</a>
+    <a class="btn save" href="week-planner/week-planner.html" download="week-planner.html">⬇ Save to my computer</a>
+  </div>
+  <details>
+    <summary>More about it</summary>
+    <ul>
+      <li><b>One week at a glance,</b> Monday to Sunday, for the whole family.</li>
+      <li><b>Rides.</b> Pick who drives to each event, or mark it "needs a driver." A yellow box lists every ride nobody has taken yet.</li>
+      <li><b>Who drives when.</b> A short list for each driver of their rides this week.</li>
+      <li><b>Print it</b> for the fridge, on one page.</li>
+      <li><b>Add to your calendar.</b> One button makes a calendar file that Apple Calendar, Google Calendar and Outlook can open, with the driver in each event.</li>
+      <li><b>Paste a list</b> of events, like the "Calendar" lines from the school email digest below, instead of typing each one.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>How to use this</summary>
+    <ol>
+      <li>Press the green <b>▶ Open it</b> button above. It opens with a made-up family's week so you can see how it looks.</li>
+      <li>Press <b>New week</b> in the bar at the top. (Press it twice; the second press says "yes, I'm sure.")</li>
+      <li>Pick the <b>Monday</b> your week starts on.</li>
+      <li>Under <b>People</b>, type your family's names over "Parent 1," "Kid 1" and so on. Tick <b>drives</b> next to anyone who can drive.</li>
+      <li>Under <b>Events</b>, press <b>Add an event</b>. Pick the day, the time, who it's for, and type what it is. In the <b>Ride</b> box, pick the driver, or <b>Needs a driver</b>.</li>
+      <li>Scroll down to see the week. Press <b>Print</b> at the top to print it.</li>
+      <li>To put it on your phone's calendar, press <b>Add to my calendar</b>. A file is saved. Open that file (on a Mac, double-click it; on a phone, tap it) and say yes to adding the events.</li>
+    </ol>
+    <div class="note"><b>Good to know:</b> your week saves itself in this browser on this computer. To keep a copy or move it to another computer, press <b>Save plan file</b>, and later <b>Open saved plan</b> to bring it back.</div>
+  </details>
+</div>
+
+<!-- ============ PROJECT CARDS ============ -->
+<div class="tool" id="cards">
+  <h2>Weekend project cards</h2>
+  <p class="short">Printable one-page cards for a kitchen science, garage lab or clay project to do with kids: what you need, safety rules, steps, what to notice and clean up. Once it's printed, no screen needed.</p>
+  <img src="images/project-cards.jpg" alt="The project cards page with three ready-made cards: Cabbage Juice Color Changer, Nail Electromagnet and Pinch Pot Creature, each with a Print button.">
+  <div class="buttons">
+    <a class="btn go" href="project-cards/project-cards.html">▶ Open it</a>
+    <a class="btn save" href="project-cards/project-cards.html" download="project-cards.html">⬇ Save to my computer</a>
+  </div>
+  <details>
+    <summary>More about it</summary>
+    <ul>
+      <li><b>Three ready-made cards:</b> a cabbage juice color changer (acids and bases), a nail electromagnet, and a clay pinch pot creature.</li>
+      <li><b>Safety the kids can read:</b> 2 to 4 short rules on every card, and a black <b>GROWN-UP STEP</b> label on any step with heat, blades or power.</li>
+      <li><b>"What to notice"</b> asks questions and explains what they'll see, so it's science and not just a recipe.</li>
+      <li><b>Make your own card</b> by filling in boxes, with a live preview.</li>
+      <li><b>Ask an AI for a new card.</b> It writes the request for you; paste the AI's answer back and the card is made.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>How to use this</summary>
+    <ol>
+      <li>Press the green <b>▶ Open it</b> button above.</li>
+      <li>Pick a card and press <b>Print this card</b>.</li>
+      <li>In the print window, choose <b>Letter</b> paper and scale <b>100%</b>. If you see <b>Headers and footers</b>, turn it off. Press <b>Print</b>.</li>
+      <li>To make your own, press <b>Make your own card</b> at the top, fill in the boxes, and press <b>Print my card</b>.</li>
+    </ol>
+    <p class="muted">Read any card before you hand it over, especially one an AI wrote. You know your kids and your kitchen best.</p>
+  </details>
+</div>
+
+<h2 class="group">Uses an AI chat app</h2>
+<p class="muted">These write instructions (called "prompts") for an AI chat app such as ChatGPT, Claude or Gemini. You copy them and paste them into the app.</p>
+
+<!-- ============ SCHOOL DIGEST ============ -->
+<div class="tool" id="digest">
+  <h2>School email digest</h2>
+  <p class="short">Turns a week of school emails into one short list: what's due, what's coming up, and dates ready for your calendar.</p>
+  <img src="images/school-email-digest.jpg" alt="The digest page with boxes for a kid's name, grade and school, the school's email address, and checkboxes for school apps.">
+  <div class="buttons">
+    <a class="btn go" href="school-email-digest/school-email-digest.html">▶ Open it</a>
+    <a class="btn save" href="school-email-digest/school-email-digest.html" download="school-email-digest.html">⬇ Save to my computer</a>
+  </div>
+  <div class="note">You need an AI chat app that is connected to your email (Claude, ChatGPT and Gemini can each connect to Gmail in their settings). Without that, the AI can't see your email.</div>
+  <details>
+    <summary>More about it</summary>
+    <ul>
+      <li><b>To do:</b> forms, sign-ups and things to send in, earliest first, with optional ones marked.</li>
+      <li><b>Calendar:</b> one line per event, in a form you can paste straight into the week planner above.</li>
+      <li><b>Already handled:</b> emails you've already answered, so you can stop worrying about them.</li>
+      <li><b>Read only.</b> The prompt tells the AI never to reply, click links, fill in forms or delete anything.</li>
+      <li><b>Honest about doubts.</b> If a date is unclear, the AI is told to say so instead of guessing.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>How to use this</summary>
+    <ol>
+      <li>Press the green <b>▶ Open it</b> button above.</li>
+      <li>Type your kids' first names, grades and schools.</li>
+      <li>Look at any email from the school. Copy the part of the address after the <b>@</b> (for example <b>myschooldistrict.org</b>) into the second box. Tick any school apps you get email from.</li>
+      <li>Press <b>Copy the prompt</b>.</li>
+      <li>Open your AI chat app and start a new chat. Click in the message box and paste: hold <kbd>Ctrl</kbd> and press <kbd>V</kbd> (on a Mac, <kbd>⌘</kbd> and <kbd>V</kbd>). Press send.</li>
+      <li>Do this once a week. The page remembers what you typed, so next time you just press <b>Copy the prompt</b> again.</li>
+    </ol>
+  </details>
+</div>
+
+<!-- ============ STUDY COACH ============ -->
+<div class="tool" id="coach">
+  <h2>Study coach for teens</h2>
+  <p class="short">Sets up an AI study partner for one high school class. It finds weak spots, coaches with hints instead of answers, and helps your teen make a study plan.</p>
+  <img src="images/study-coach.jpg" alt="The study coach page with a choice of Biology, Math 1 or any other class, and boxes for grade and the school's AI rule.">
+  <div class="buttons">
+    <a class="btn go" href="study-coach/study-coach.html">▶ Open it</a>
+    <a class="btn save" href="study-coach/study-coach.html" download="study-coach.html">⬇ Save to my computer</a>
+  </div>
+  <details>
+    <summary>More about it</summary>
+    <ul>
+      <li><b>Biology and Math 1 ready to go,</b> each with a sample unit and a 9-question check-in. Any other class works too: the coach asks for the teacher's topic list.</li>
+      <li><b>Finds the "why":</b> mixed-up words, rushing, misreading the question, or a missing explanation.</li>
+      <li><b>No answer handouts.</b> It gives hints one step at a time, and only shows a piece of the answer after a real try.</li>
+      <li><b>Honest by design.</b> It asks whether a question is from something that will be turned in. If so, it makes up a similar practice question instead. The teacher's rules always win.</li>
+      <li><b>A study plan</b> your teen writes, using what learning research says works: short sessions on different days, quizzing instead of rereading, and sleep.</li>
+      <li><b>Private to your teen.</b> Nothing reports to a parent or anyone else.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>How to use this</summary>
+    <ol>
+      <li>Press the green <b>▶ Open it</b> button above.</li>
+      <li>Pick the class. Fill in the grade and the school's AI rule if you know them (look in the student handbook under "cheating").</li>
+      <li>Press <b>Copy the instructions</b>.</li>
+      <li>Follow the steps on that page to paste them into Gemini or ChatGPT. It takes about 5 minutes. Use an app the school allows and that fits your teen's age.</li>
+      <li>Your teen opens the coach and types <b>hi</b>.</li>
+    </ol>
+    <p class="muted">Teachers: a classroom version of this coach is in my <a href="https://github.com/redoxkiln/exam-study-coach">Exam Study Coach</a> project.</p>
+  </details>
+</div>
+
+<!-- ============ TEEN AI HELPER ============ -->
+<div class="tool" id="teen">
+  <h2>AI shopping and selling helper for teens</h2>
+  <p class="short">Three ready-made AI prompts for finding things online by style and budget, writing about your own art, and checking a price, plus a one-page guide to checking AI answers.</p>
+  <img src="images/ai-helper-for-teens.jpg" alt="The helper page explaining how to copy a prompt into an AI chat app, with links to three prompts and the checking guide.">
+  <div class="buttons">
+    <a class="btn go" href="ai-helper-for-teens/ai-helper-for-teens.html">▶ Open it</a>
+    <a class="btn save" href="ai-helper-for-teens/ai-helper-for-teens.html" download="ai-helper-for-teens.html">⬇ Save to my computer</a>
+  </div>
+  <details>
+    <summary>More about it</summary>
+    <ul>
+      <li><b>The AI only suggests.</b> Your teen does all the searching, clicking, buying and posting.</li>
+      <li><b>Find things by style and budget:</b> search words and filters to try, without the AI making up products.</li>
+      <li><b>Write about your own art:</b> titles, tags and a short artist statement, using only facts your teen gives it. Many art sites allow AI help with words but not with the art itself.</li>
+      <li><b>Check a price:</b> what to compare and what to ask before buying.</li>
+      <li><b>Checking AI answers:</b> 5 checks, red flags and good habits, on one printable page, with a quick practice to try together.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>How to use this</summary>
+    <ol>
+      <li>Press the green <b>▶ Open it</b> button above.</li>
+      <li>Press <b>Copy</b> under a prompt.</li>
+      <li>Paste it into an AI chat app, change the words in [square brackets], and send.</li>
+      <li>Scroll to the bottom and press <b>Print this guide</b> to keep the checking guide by the computer.</li>
+    </ol>
+  </details>
+</div>
+
+</main>
+<footer>Personal project, shared free. These tools help you plan; they don't replace your own judgment. Read anything an AI writes before you use it.<br>
+<a href="https://github.com/redoxkiln/parent-toolkit">See the code on GitHub</a> · Free to use and share, not to sell (<a href="https://github.com/redoxkiln/parent-toolkit#license">license</a>)</footer>
+</body>
+</html>
